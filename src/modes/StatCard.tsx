@@ -1,6 +1,7 @@
 import { CardBackdrop } from '../components/CardBackdrop'
 import { CountUp } from '../components/CountUp'
 import { Spark } from '../components/Spark'
+import { QrCode } from '../components/QrCode'
 import { parseSeries } from '../lib/format'
 import { rise } from '../lib/timeline'
 import { themeVars } from '../lib/theme'
@@ -20,6 +21,8 @@ export function StatCard({ c, w, h, t }: { c: Content; w: number; h: number; t: 
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).length + (c.unit ? c.unit.length * 0.6 : 0)
+  const qrValue = c.qrMode === 'link' || c.qrMode === 'text' ? c.qrText : ''
+  const lightGround = /^#(f|e)/i.test(c.bg)
   const takeSize = c.takeaway.length <= 55 ? 68 : c.takeaway.length <= 80 ? 60 : c.takeaway.length <= 115 ? 52 : 44
   const valueSize = chars <= 4 ? 252 : chars <= 5 ? 220 : chars <= 6 ? 190 : chars <= 7 ? 164
     : chars <= 8 ? 142 : chars <= 9 ? 124 : chars <= 11 ? 108 : 92
@@ -55,6 +58,11 @@ export function StatCard({ c, w, h, t }: { c: Content; w: number; h: number; t: 
           <div className="who">{c.who}</div>
           <div className="where">{c.where}</div>
         </div>
+        {c.qrMode === 'image' && c.qrSrc ? (
+          <div className="car-qr car-qr--image"><img src={c.qrSrc} alt="" /></div>
+        ) : qrValue ? (
+          <QrCode value={qrValue} size={h < w * 1.1 ? 104 : 124} light={lightGround} />
+        ) : null}
       </div>
       <div className="grain" />
     </div>

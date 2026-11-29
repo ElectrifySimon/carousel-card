@@ -143,7 +143,7 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
           <Field label="Kicker" value={c.kicker} onChange={(v) => set({ kicker: v })} />
           <Field label="Value" value={String(c.value)} onChange={(v) => set({ value: Number(v.replace(/[^0-9.-]/g, '')) || 0 })} />
           <Field label="Unit" value={c.unit} onChange={(v) => set({ unit: v })} />
-          <Field label="Takeaway" value={c.takeaway} rows={3} onChange={(v) => set({ takeaway: v })} />
+          <Field label="Subline" value={c.takeaway} rows={3} onChange={(v) => set({ takeaway: v })} />
           <Field label="Source" value={c.source} onChange={(v) => set({ source: v })} />
           <Field label="Series, label,value per line" value={c.csv} rows={7} onChange={(v) => set({ csv: v })} />
         </div>
