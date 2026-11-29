@@ -151,18 +151,21 @@ export function EChart({ c, w, h, t = 1 }: Props) {
               data: calls
                 .filter((call) => values[call.index] !== undefined)
                 .map((call) => {
-                  const revealed = t >= calloutAt(call.index, values.length, c.chartType)
+                  const cue = calloutAt(call.index, values.length, c.chartType)
+                  const alpha = Math.max(0, Math.min(1, (t - cue) / 0.05))
                   const isTop = values[call.index] >= Math.max(...values) - 0.001
+                  const pill = c.bg === '#ffffff' ? '#11161d' : '#f4f5f3'
                   return {
                     coord: [labels[call.index], values[call.index]],
-                    symbolSize: revealed ? 9 : 0,
+                    symbolSize: alpha > 0 ? 9 : 0,
+                    itemStyle: { opacity: alpha },
                     label: {
-                      show: revealed,
+                      show: alpha > 0,
                       position: isTop ? 'bottom' : 'top',
                       distance: 22,
                       formatter: call.title.toUpperCase(),
-                      color: c.bg,
-                      backgroundColor: c.bg === '#ffffff' ? '#11161d' : '#f4f5f3',
+                      color: rgba(c.bg, alpha),
+                      backgroundColor: rgba(pill, 0.92 * alpha),
                       padding: [6, 9],
                       borderRadius: 5,
                       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
