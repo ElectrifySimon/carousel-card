@@ -118,7 +118,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   letter-spacing:-.075em;color:var(--accent);text-shadow:0 0 60px var(--accent-18)}
 .ghost{position:absolute;left:8px;top:8px;color:transparent;-webkit-text-stroke:2px var(--accent-35);z-index:-1}
 .stat__unit{font-size:70px;letter-spacing:-.02em;color:var(--text);font-family:inherit}
-.take{font-family:var(--font-display,inherit);position:relative;z-index:4;margin:40px 0 0;font-size:42px;line-height:1.18;letter-spacing:-.022em;max-width:790px}
+.take{font-family:var(--font-display,inherit);position:relative;z-index:4;margin:40px 0 0;font-size:42px;line-height:1.18;letter-spacing:-.022em;max-width:none}
 .delta{position:relative;z-index:4;margin-top:24px;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
   font-family:ui-monospace,monospace;font-size:19px;letter-spacing:.06em;color:var(--accent);
   border:1px solid var(--accent-dim);border-radius:999px;padding:9px 16px;background:var(--accent-35)}
@@ -127,10 +127,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* chart */
 .chart-head{font-family:var(--font-display,inherit);position:relative;z-index:4;margin:34px 0 0;font-size:60px;line-height:1.05;
-  letter-spacing:-.028em;font-weight:620;max-width:900px;text-wrap:balance}
+  letter-spacing:-.028em;font-weight:620;max-width:none;text-wrap:balance}
 .chart-sub{position:relative;z-index:4;margin:16px 0 0;font-size:25px;color:var(--muted)}
 .chart-body{position:relative;z-index:4;margin-top:30px;padding-top:10px}
-.chart-wrap{position:relative;width:912px;height:540px}
+.chart-wrap{position:relative;width:100%;height:540px}
 .anno{position:absolute;transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
 .anno__dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-18)}
 .anno__line{width:1px;height:34px;background:linear-gradient(var(--accent-50),var(--accent-06))}
@@ -276,9 +276,9 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 .card.car .car-tagline{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-2);margin-bottom:10px}
 .card.car .car-count{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.18em;color:var(--ink-2)}
-.card.car .car-copy{position:absolute;top:120px;bottom:238px;z-index:4;display:flex;flex-direction:column;justify-content:center}
+.card.car .car-copy{position:absolute;top:118px;bottom:238px;z-index:4;display:flex;flex-direction:column;justify-content:flex-start}
 .card.car .car-copy__in{width:100%;max-width:none}
-.card.car .car-headline{margin:0;font-family:var(--font-display,inherit);font-weight:600;line-height:.98;
+.card.car .car-headline{margin:0 0 0 -.02em;font-family:var(--font-display,inherit);font-weight:600;line-height:.98;
   letter-spacing:-.022em;color:var(--ink);max-width:none;text-wrap:balance;hyphens:none}
 .card.car .car-sub{margin:30px 0 0;font-size:27px;line-height:1.44;color:var(--ink-2);max-width:none;font-weight:450}
 .card.car .car-rule{position:absolute;bottom:196px;width:88px;height:3px;background:var(--accent);z-index:4;
@@ -361,3 +361,7 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 
 .rail .check{display:flex;align-items:center;gap:9px;margin:4px 0 2px;font-size:13px;color:var(--text)}
 .rail .check input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+
+/* the caret must not blink while a frame is being captured, or the GIF flickers */
+.is-exporting .car-caret{animation:none;opacity:1}
+.is-exporting .grain{opacity:0}
