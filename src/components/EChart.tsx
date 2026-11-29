@@ -10,7 +10,7 @@ import { FONTS, type Content } from '../lib/types'
 echarts.use([LineChart, BarChart, GridComponent, MarkPointComponent, CanvasRenderer])
 
 export type Anchor = { x: number; y: number; title: string; up: boolean }
-type Props = { c: Content; w: number; h: number; t?: number; showCallouts?: boolean }
+type Props = { c: Content; w: number; h: number; t?: number }
 
 /** Where the series starts growing and where it lands, on the card timeline. */
 export const DRAW_FROM = 0.36
@@ -28,13 +28,32 @@ function barReveal(values: number[], t: number): (number | null)[] {
   })
 }
 
+/** Layout of the plot inside the chart box, shared with the DOM callouts. */
+export function plotBox(w: number, h: number, yMax: number, isBar: boolean, n: number) {
+  const left = 14 + String(yMax).length * 10.5
+  const right = 8
+  const top = 26
+  const bottom = 34
+  return {
+    grid: { left, right, top, bottom },
+    x: (i: number) => left + ((isBar ? (i + 0.5) / n : i / Math.max(n - 1, 1)) * (w - left - right)),
+    y: (v: number) => top + (1 - v / yMax) * (h - top - bottom),
+  }
+}
+
+/** Card time at which the draw reaches a given data point. */
+export function calloutAt(index: number, n: number, kind: Content['chartType']): number {
+  const share = n <= 1 ? 1 : kind === 'bar' ? (index + 1) / n : index / (n - 1)
+  return DRAW_FROM + clamp(share) * (DRAW_TO - DRAW_FROM)
+}
+
 /**
- * Two canvases. The base one holds the axes, the grid and the labels and never
+ * Three canvases. The base one holds the axes, the grid and the labels and never
  * changes. The top one holds only the series and is masked left to right, so a
  * line or an area grows continuously instead of being refitted every frame
  * (slicing the data made the spline swing like a lasso).
  */
-export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
+export function EChart({ c, w, h, t = 1 }: Props) {
   const baseHost = useRef<HTMLDivElement>(null)
   const overHost = useRef<HTMLDivElement>(null)
   const base = useRef<echarts.ECharts | null>(null)
@@ -42,8 +61,17 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
 
   useEffect(() => {
     if (!baseHost.current || !overHost.current) return
+    // React StrictMode mounts, unmounts and mounts again; clear any instance
+    // left on the node before initialising, or the second mount renders nothing
+    for (const node of [baseHost.current, overHost.current]) {
+      echarts.getInstanceByDom(node)?.dispose()
+    }
     base.current = echarts.init(baseHost.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
     over.current = echarts.init(overHost.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
+    try {
+        } catch (e) {
+      console.log('[init-fail]', String(e))
+    }
     const ro = new ResizeObserver(() => {
       base.current?.resize()
       over.current?.resize()
@@ -53,7 +81,7 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
       window.setTimeout(() => {
         base.current?.resize()
         over.current?.resize()
-      }, ms),
+        }, ms),
     )
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
@@ -78,6 +106,7 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
   // explicit grid, identical on both layers, so the overlay lines up exactly
   const left = 14 + String(yMax).length * 10.5
   const grid = { left, right: 8, top: 26, bottom: 34 }
+  const n = values.length
 
   useEffect(() => {
     const b = base.current
@@ -108,7 +137,43 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
         backgroundColor: 'transparent',
         textStyle: { fontFamily: family, color: '#f2f3f5' },
         ...axes,
-        series: [{ type: 'line', data: [], silent: true }],
+        series: [
+          {
+            type: 'line',
+            data: [],
+            silent: true,
+            markPoint: {
+              silent: true,
+              animation: false,
+              symbol: 'circle',
+              symbolSize: 9,
+              itemStyle: { color: ac, shadowColor: rgba(ac, 0.6), shadowBlur: 14 },
+              data: calls
+                .filter((call) => values[call.index] !== undefined)
+                .map((call) => {
+                  const revealed = t >= calloutAt(call.index, values.length, c.chartType)
+                  const isTop = values[call.index] >= Math.max(...values) - 0.001
+                  return {
+                    coord: [labels[call.index], values[call.index]],
+                    symbolSize: revealed ? 9 : 0,
+                    label: {
+                      show: revealed,
+                      position: isTop ? 'bottom' : 'top',
+                      distance: 22,
+                      formatter: call.title.toUpperCase(),
+                      color: c.bg,
+                      backgroundColor: c.bg === '#ffffff' ? '#11161d' : '#f4f5f3',
+                      padding: [6, 9],
+                      borderRadius: 5,
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      fontSize: 15,
+                      fontWeight: 600,
+                    },
+                  }
+                }),
+            },
+          },
+        ],
       },
       true,
     )
@@ -125,7 +190,7 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
           {
             type: isBar ? 'bar' : 'line',
             data: isBar ? barReveal(values, t) : values,
-            smooth: !isBar,
+            smooth: isBar ? false : 0.3,
             symbol: 'circle',
             symbolSize: 9,
             showSymbol: false,
@@ -149,36 +214,6 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
               : undefined,
             barMaxWidth: 62,
             barCategoryGap: '10%',
-            markPoint: showCallouts && calls.length
-              ? {
-                  silent: true,
-                  animation: false,
-                  symbol: 'circle',
-                  symbolSize: 9,
-                  itemStyle: { color: ac, shadowColor: rgba(ac, 0.6), shadowBlur: 14 },
-                  data: calls
-                    .filter((call) => values[call.index] !== undefined)
-                    .map((call) => {
-                      const isTop = values[call.index] >= Math.max(...values) - 0.001
-                      return {
-                        coord: [labels[call.index], values[call.index]],
-                        label: {
-                          show: true,
-                          position: isTop ? 'bottom' : 'top',
-                          distance: 22,
-                          formatter: call.title.toUpperCase(),
-                          color: c.bg,
-                          backgroundColor: c.bg === '#ffffff' ? '#11161d' : '#f4f5f3',
-                          padding: [6, 9],
-                          borderRadius: 5,
-                          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                          fontSize: 15,
-                          fontWeight: 600,
-                        },
-                      }
-                    }),
-                }
-              : undefined,
           },
         ],
       },
@@ -186,7 +221,7 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
     )
     b.resize()
     o.resize()
-  }, [c, t, showCallouts])
+  }, [c, t])
 
   // the plot starts after the y-axis labels, so the mask must not eat them
   const p = isBar ? 1 : (t - DRAW_FROM) / (DRAW_TO - DRAW_FROM)

@@ -107,7 +107,9 @@ The chart is drawn from the card timeline, not from ECharts' animation clock, so
 
 `EChart` renders two canvases. The base one holds the axes, grid and labels and never changes. The overlay holds only the series and is masked left to right with `clip-path`. Line and area are drawn in full and revealed by the mask, so the spline geometry never changes while it grows. Do not go back to slicing the data per frame: ECharts refits the curve for every partial data set and the tail swings like a lasso. Bars are the exception, they scale each bar value so the bars rise one after another. `yAxis.max` is pinned to the full series and both layers share an explicit grid (`left 14 + digits*10.5`, `right 8`, `top 26`, `bottom 34`) so they stay aligned.
 
-Callouts are `markPoint` entries drawn by ECharts itself, gated on `t > 0.86`. Do not go back to DOM overlays positioned from `convertToPixel`: that path landed the dots 20 to 90px below the line depending on the label height, because the `up` variant reversed the column and the anchor is the block, not the point.
+Callouts are `markPoint` entries on the base, unclipped chart, so they are positioned by the renderer at the data point. Each one appears when the draw reaches it: `calloutAt(index, n, kind)` returns `DRAW_FROM + share * (DRAW_TO - DRAW_FROM)`, where the share is `index/(n-1)` for line and area and `(index+1)/n` for bars, so a bar's callout lands when that bar has finished growing.
+
+Do not go back to DOM overlays positioned from `convertToPixel` or from hand-computed grid maths. Both were tried: the DOM version landed dots 20 to 90px off because the anchor was the label stack, not the point, and hand-computed geometry drifted from ECharts' real grid. Do not put the callouts on the clipped overlay either, the mask cuts them.
 
 ## QR
 
