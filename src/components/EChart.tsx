@@ -10,7 +10,7 @@ import { FONTS, type Content } from '../lib/types'
 echarts.use([LineChart, BarChart, GridComponent, MarkPointComponent, CanvasRenderer])
 
 export type Anchor = { x: number; y: number; title: string; up: boolean }
-type Props = { c: Content; w: number; h: number; t?: number }
+type Props = { c: Content; w: number; h: number; t?: number; onAnchors?: (a: Anchor[]) => void }
 
 /** Where the series starts growing and where it lands, on the card timeline. */
 export const DRAW_FROM = 0.36
@@ -53,7 +53,7 @@ export function calloutAt(index: number, n: number, kind: Content['chartType']):
  * line or an area grows continuously instead of being refitted every frame
  * (slicing the data made the spline swing like a lasso).
  */
-export function EChart({ c, w, h, t = 1 }: Props) {
+export function EChart({ c, w, h, t = 1, onAnchors }: Props) {
   const baseHost = useRef<HTMLDivElement>(null)
   const overHost = useRef<HTMLDivElement>(null)
   const base = useRef<echarts.ECharts | null>(null)
@@ -138,44 +138,7 @@ export function EChart({ c, w, h, t = 1 }: Props) {
         textStyle: { fontFamily: family, color: '#f2f3f5' },
         ...axes,
         series: [
-          {
-            type: 'line',
-            data: [],
-            silent: true,
-            markPoint: {
-              silent: true,
-              animation: false,
-              symbol: 'circle',
-              symbolSize: 9,
-              itemStyle: { color: ac, shadowColor: rgba(ac, 0.6), shadowBlur: 14 },
-              data: calls
-                .filter((call) => values[call.index] !== undefined)
-                .map((call) => {
-                  const cue = calloutAt(call.index, values.length, c.chartType)
-                  const alpha = Math.max(0, Math.min(1, (t - cue) / 0.05))
-                  const isTop = values[call.index] >= Math.max(...values) - 0.001
-                  const pill = c.bg === '#ffffff' ? '#11161d' : '#f4f5f3'
-                  return {
-                    coord: [labels[call.index], values[call.index]],
-                    symbolSize: alpha > 0 ? 9 : 0,
-                    itemStyle: { opacity: alpha },
-                    label: {
-                      show: alpha > 0,
-                      position: isTop ? 'bottom' : 'top',
-                      distance: 22,
-                      formatter: call.title.toUpperCase(),
-                      color: rgba(c.bg, alpha),
-                      backgroundColor: rgba(pill, 0.92 * alpha),
-                      padding: [6, 9],
-                      borderRadius: 5,
-                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                      fontSize: 15,
-                      fontWeight: 600,
-                    },
-                  }
-                }),
-            },
-          },
+          { type: 'line', data: [], silent: true },
         ],
       },
       true,
@@ -224,7 +187,23 @@ export function EChart({ c, w, h, t = 1 }: Props) {
     )
     b.resize()
     o.resize()
-  }, [c, t])
+    const publish = () => {
+      // read the grid rect the chart actually uses, rather than assuming one
+      const model = (b as unknown as { getModel?: () => any }).getModel?.()
+      const rect = model?.getComponent('grid')?.coordinateSystem?.getRect?.()
+      if (!rect) return
+      const anchors = calls.map((call) => {
+        const i = call.index
+        const x = rect.x + (isBar ? (i + 0.5) / n : i / Math.max(n - 1, 1)) * rect.width
+        const y = rect.y + (1 - values[i] / yMax) * rect.height
+        const isTop = values[i] >= Math.max(...values) - 0.001
+        return { x, y, title: call.title, up: !isTop }
+      })
+      onAnchors?.(anchors)
+    }
+    const settle = [0, 200, 700].map((ms) => window.setTimeout(publish, ms))
+    return () => settle.forEach((id) => window.clearTimeout(id))
+  }, [c])
 
   // the plot starts after the y-axis labels, so the mask must not eat them
   const p = isBar ? 1 : (t - DRAW_FROM) / (DRAW_TO - DRAW_FROM)
