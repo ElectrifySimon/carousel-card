@@ -82,8 +82,8 @@ export default function App() {
       const blob = await capture(active)
       if (!blob) return
       const ok = await copyPng(blob)
-      if (ok) setToast(`Copied ${dims.w}x${dims.h}`)
-      else { downloadBlob(blob, `${base}.png`); setToast('Clipboard blocked, downloaded instead') }
+      if (ok) setToast('Image copied')
+      else { downloadBlob(blob, `${base}.png`); setToast('Copied image blocked, so it was downloaded') }
     } finally {
       setBusy(false)
     }
@@ -96,7 +96,7 @@ export default function App() {
       const blob = await capture(active)
       if (!blob) return
       downloadBlob(blob, multi ? `${base}-${String(active + 1).padStart(2, '0')}.png` : `${base}.png`)
-      setToast(`Saved at ${dims.w}x${dims.h}`)
+      setToast('Image saved')
     } finally {
       setBusy(false)
     }
@@ -111,7 +111,7 @@ export default function App() {
         const blob = await capture(i)
         if (!blob) continue
         downloadBlob(blob, `${base}-${String(i + 1).padStart(2, '0')}.png`)
-        setToast(`Saved slide ${i + 1}/${c.slides.length}`)
+        setToast(`Saved slide ${i + 1} of ${c.slides.length}`)
         await new Promise((r) => setTimeout(r, 250))
       }
       setToast(`Saved ${c.slides.length} slides at ${dims.w}x${dims.h}`)
