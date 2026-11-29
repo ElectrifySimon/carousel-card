@@ -38,7 +38,7 @@ export function Carousel({ c, w, h, t, index }: Props) {
 
   // the headline types from 4% to 72% of the timeline on a human rhythm,
   // then the subline lands and the finished card rests
-  const typedShare = typing ? Math.min(1, Math.max(0, (t - 0.04) / 0.68)) : 1
+  const typedShare = typing ? Math.min(1, Math.max(0, (t - 0.04) / 0.66)) : 1
   const schedule = typingSchedule(slide.headline.replace(/[[\]]/g, ''))
   const shown = typing ? typedCount(schedule, typedShare) : total
   const n = total
@@ -64,13 +64,13 @@ export function Carousel({ c, w, h, t, index }: Props) {
           <span className="car-kicker" style={entrance(anim === 'type' ? 'fade' : anim, t, 0, 0.14, 10)}>{slide.kicker}</span>
           <h1 className="car-headline" style={{ fontSize: size, ...(typing ? {} : entrance(anim, t, 0.1, 0.56, 24)) }}>
             {typing ? <Typed text={slide.headline} shown={shown} /> : parse(slide.headline).map((p, i) => p.hl ? <span key={i} className="car-hl">{p.text}</span> : <span key={i}>{p.text}</span>)}
-            {typing && t < 0.99 ? <span className="car-caret" aria-hidden="true" /> : null}
+            {typing && typedShare < 1 ? <span className="car-caret" aria-hidden="true" /> : null}
           </h1>
-          <p className="car-sub" style={entrance(anim === 'type' ? 'rise' : anim, t, typing ? 0.64 : 0.3, 0.86, 16)}>{slide.sub}</p>
+          <p className="car-sub" style={entrance(anim === 'type' ? 'rise' : anim, t, typing ? 0.74 : 0.3, typing ? 0.88 : 0.94, 16)}>{slide.sub}</p>
         </div>
       </div>
 
-      <div className="car-rule" style={{ left: padX, ...entrance(anim === 'type' ? 'fade' : anim, t, 0.78, 0.94, 8) }} />
+      <div className="car-rule" style={{ left: padX, ...entrance(anim === 'type' ? 'fade' : anim, t, typing ? 0.87 : 0.78, 0.97, 8) }} />
 
       <footer className="car-foot" style={{ left: padX, right: padX }}>
         <div className="byline">
