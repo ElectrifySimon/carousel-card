@@ -149,6 +149,7 @@ export default function App() {
   async function onExportAnim() {
     if (!card.current) return
     setBusy(true)
+    card.current.classList.add('is-exporting')
     try {
       const frames = 96
       const delayMs = 58
@@ -175,6 +176,7 @@ export default function App() {
     } catch (err) {
       setToast('Animation failed: ' + (err instanceof Error ? err.message : String(err)))
     } finally {
+      card.current?.classList.remove('is-exporting')
       setT(1)
       setBusy(false)
     }
