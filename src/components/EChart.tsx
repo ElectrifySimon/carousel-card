@@ -68,10 +68,6 @@ export function EChart({ c, w, h, t = 1, onAnchors }: Props) {
     }
     base.current = echarts.init(baseHost.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
     over.current = echarts.init(overHost.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
-    try {
-        } catch (e) {
-      console.log('[init-fail]', String(e))
-    }
     const ro = new ResizeObserver(() => {
       base.current?.resize()
       over.current?.resize()
@@ -152,6 +148,38 @@ export function EChart({ c, w, h, t = 1, onAnchors }: Props) {
         ...axes,
         xAxis: { ...axes.xAxis, axisLine: { show: false }, axisLabel: { show: false } },
         yAxis: { ...axes.yAxis, splitLine: { show: false }, axisLabel: { show: false }, axisLine: { show: false } },
+        series: [],
+      },
+      true,
+    )
+    b.resize()
+    o.resize()
+    const publish = () => {
+      // read the grid rect the chart actually uses, rather than assuming one
+      const model = (b as unknown as { getModel?: () => any }).getModel?.()
+      const rect = model?.getComponent('grid')?.coordinateSystem?.getRect?.()
+      if (!rect) return
+      const anchors = calls.map((call) => {
+        const i = call.index
+        const x = rect.x + (isBar ? (i + 0.5) / n : i / Math.max(n - 1, 1)) * rect.width
+        const y = rect.y + (1 - values[i] / yMax) * rect.height
+        const isTop = values[i] >= Math.max(...values) - 0.001
+        return { x, y, title: call.title, up: !isTop }
+      })
+      onAnchors?.(anchors)
+    }
+    const settle = [0, 200, 700].map((ms) => window.setTimeout(publish, ms))
+    return () => settle.forEach((id) => window.clearTimeout(id))
+  }, [c])
+
+  // the series lives on its own so the bars can grow frame by frame without
+  // rebuilding the axes
+  useEffect(() => {
+    const o = over.current
+    if (!o) return
+    o.setOption(
+      {
+        animation: false,
         series: [
           {
             type: isBar ? 'bar' : 'line',
@@ -183,27 +211,9 @@ export function EChart({ c, w, h, t = 1, onAnchors }: Props) {
           },
         ],
       },
-      true,
+      false,
     )
-    b.resize()
-    o.resize()
-    const publish = () => {
-      // read the grid rect the chart actually uses, rather than assuming one
-      const model = (b as unknown as { getModel?: () => any }).getModel?.()
-      const rect = model?.getComponent('grid')?.coordinateSystem?.getRect?.()
-      if (!rect) return
-      const anchors = calls.map((call) => {
-        const i = call.index
-        const x = rect.x + (isBar ? (i + 0.5) / n : i / Math.max(n - 1, 1)) * rect.width
-        const y = rect.y + (1 - values[i] / yMax) * rect.height
-        const isTop = values[i] >= Math.max(...values) - 0.001
-        return { x, y, title: call.title, up: !isTop }
-      })
-      onAnchors?.(anchors)
-    }
-    const settle = [0, 200, 700].map((ms) => window.setTimeout(publish, ms))
-    return () => settle.forEach((id) => window.clearTimeout(id))
-  }, [c])
+  }, [c, t])
 
   // the plot starts after the y-axis labels, so the mask must not eat them
   const p = isBar ? 1 : (t - DRAW_FROM) / (DRAW_TO - DRAW_FROM)
