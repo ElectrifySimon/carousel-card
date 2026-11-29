@@ -4,7 +4,7 @@ Everything a fresh session needs to run, change and ship this tool. Written to b
 
 ## What it is
 
-A single-page React app that builds Simon's social cards in three modes: big-text sentences, one big number, and one chart. Each mode exports PNG, a PNG set, a LinkedIn PDF, and a motion file (GIF, animated WebP, MP4).
+A single-page React app that builds Simon's social cards in three modes: big-text sentences, one big number, and one chart. Each mode exports PNG, a PNG set, a PDF carousel for LinkedIn, and a motion file (GIF, animated WebP, MP4).
 
 - Live: <https://electrifysimon.github.io/carousel-card/> (password gated)
 - Repo: <https://github.com/ElectrifySimon/carousel-card>
