@@ -88,8 +88,8 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
     <aside className="rail">
       <div className="brandrow">
         <div className="brand">
-          Social cards
-          <small>Big text carousels, numbers and charts, exported as PNG or PDF.</small>
+          Carousel card
+          <small>Text, number and chart slides. Save as image, animation or PDF.</small>
         </div>
         <button
           className="ui-toggle"
@@ -130,9 +130,9 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
       {big && (
         <div className="group">
           <h2>This slide</h2>
-          <Field label="Kicker" value={current.kicker} onChange={(v) => updateSlide({ kicker: v })} />
+          <Field label="Small label" value={current.kicker} onChange={(v) => updateSlide({ kicker: v })} />
           <Field label="Headline" value={current.headline} rows={3} onChange={(v) => updateSlide({ headline: v })} />
-          <Field label="Subline" value={current.sub} rows={3} onChange={(v) => updateSlide({ sub: v })} />
+          <Field label="Supporting line" value={current.sub} rows={3} onChange={(v) => updateSlide({ sub: v })} />
           <div className="hint">Brackets in the headline, [like this], put that phrase in the accent colour.</div>
         </div>
       )}
@@ -140,32 +140,32 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
       {c.mode === 'number' && (
         <div className="group">
           <h2>Number</h2>
-          <Field label="Kicker" value={c.kicker} onChange={(v) => set({ kicker: v })} />
-          <Field label="Value" value={String(c.value)} onChange={(v) => set({ value: Number(v.replace(/[^0-9.-]/g, '')) || 0 })} />
+          <Field label="Small label" value={c.kicker} onChange={(v) => set({ kicker: v })} />
+          <Field label="Figure" value={String(c.value)} onChange={(v) => set({ value: Number(v.replace(/[^0-9.-]/g, '')) || 0 })} />
           <Field label="Unit" value={c.unit} onChange={(v) => set({ unit: v })} />
-          <Field label="Subline" value={c.takeaway} rows={3} onChange={(v) => set({ takeaway: v })} />
+          <Field label="Supporting line" value={c.takeaway} rows={3} onChange={(v) => set({ takeaway: v })} />
           <Field label="Source" value={c.source} onChange={(v) => set({ source: v })} />
-          <Field label="Series, label,value per line" value={c.csv} rows={7} onChange={(v) => set({ csv: v })} />
+          <Field label="Data" value={c.csv} rows={7} onChange={(v) => set({ csv: v })} />
         </div>
       )}
 
       {c.mode === 'chart' && (
         <div className="group">
           <h2>Chart</h2>
-          <Field label="Kicker" value={c.kicker} onChange={(v) => set({ kicker: v })} />
+          <Field label="Small label" value={c.kicker} onChange={(v) => set({ kicker: v })} />
           <Field label="Headline" value={c.headline} rows={2} onChange={(v) => set({ headline: v })} />
-          <Field label="Subline" value={c.sub} onChange={(v) => set({ sub: v })} />
-          <Field label="Date pill" value={c.date} onChange={(v) => set({ date: v })} />
-          <Field label="Series, label,value per line" value={c.csv} rows={7} onChange={(v) => set({ csv: v })} />
-          <Field label="Callouts, point,text per line" value={c.callouts} rows={3} onChange={(v) => set({ callouts: v })} />
+          <Field label="Supporting line" value={c.sub} onChange={(v) => set({ sub: v })} />
+          <Field label="Date" value={c.date} onChange={(v) => set({ date: v })} />
+          <Field label="Data" value={c.csv} rows={7} onChange={(v) => set({ csv: v })} />
+          <Field label="Callouts" value={c.callouts} rows={3} onChange={(v) => set({ callouts: v })} />
           <Field label="Source" value={c.source} onChange={(v) => set({ source: v })} />
         </div>
       )}
 
       <div className="group">
-        <h2>Look</h2>
+        <h2>Style</h2>
         <label className="field">
-          <span>Palette</span>
+          <span>Colours</span>
           <select
             value={PALETTES.find((p) => p.accent.toLowerCase() === c.accent.toLowerCase())?.id ?? 'custom'}
             onChange={(e) => {
@@ -179,7 +179,7 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
         </label>
 
         <label className="field">
-          <span>Typeface</span>
+          <span>Font</span>
           <select value={c.font} onChange={(e) => set({ font: e.target.value as FontId })}>
             {FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
           </select>
@@ -187,7 +187,7 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
 
         {big && (
           <label className="field">
-            <span>Animation</span>
+            <span>Entrance</span>
             <select value={c.anim} onChange={(e) => set({ anim: e.target.value as Anim })}>
               {ANIMS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
             </select>
@@ -204,14 +204,14 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
         )}
 
         <label className="field">
-          <span>Background effect</span>
+          <span>Backdrop</span>
           <select value={c.effect} onChange={(e) => set({ effect: e.target.value as Effect })}>
             {EFFECTS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select>
         </label>
 
         <div className="field">
-          <span>Accent</span>
+          <span>Accent colour</span>
           <div className="picker">
             <input type="color" value={c.accent} onChange={(e) => set({ accent: e.target.value })} />
             <Swatches values={ACCENTS} current={c.accent} onPick={(v) => set({ accent: v })} />
@@ -219,7 +219,7 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
         </div>
 
         <div className="field">
-          <span>Background</span>
+          <span>Background colour</span>
           <div className="picker">
             <input type="color" value={c.bg} onChange={(e) => set({ bg: e.target.value })} />
             <Swatches values={GROUNDS} current={c.bg} onPick={(v) => set({ bg: v })} />
@@ -229,14 +229,14 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
       </div>
 
       <div className="group">
-        <h2>The set</h2>
+        <h2>Slides</h2>
         {big && (
           <>
-            <Field label="Masthead" value={c.masthead} onChange={(v) => set({ masthead: v })} />
-            <Field label="Footer line" value={c.tagline} onChange={(v) => set({ tagline: v })} />
+            <Field label="Top line" value={c.masthead} onChange={(v) => set({ masthead: v })} />
+            <Field label="Footer" value={c.tagline} onChange={(v) => set({ tagline: v })} />
             <label className="check">
               <input type="checkbox" checked={c.counter} onChange={(e) => set({ counter: e.target.checked })} />
-              <span>Slide counter, 01 / 03</span>
+              <span>Show the slide number</span>
             </label>
           </>
         )}
@@ -247,17 +247,17 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
       <div className="group">
         <h2>QR code</h2>
         <label className="field">
-          <span>Content</span>
+          <span>Code type</span>
           <select value={c.qrMode} onChange={(e) => set({ qrMode: e.target.value as QrMode })}>
             <option value="off">None</option>
             <option value="link">Link</option>
             <option value="text">Text</option>
-            <option value="image">Uploaded image</option>
+            <option value="image">Uploaded QR image</option>
           </select>
         </label>
         {(c.qrMode === 'link' || c.qrMode === 'text') && (
           <Field
-            label={c.qrMode === 'link' ? 'Destination URL' : 'Text to encode'}
+            label={c.qrMode === 'link' ? 'Web address' : 'Text'}
             value={c.qrText}
             onChange={(v) => set({ qrText: v })}
           />
@@ -280,7 +280,7 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
                   reader.readAsDataURL(file)
                 }}
               />
-              {c.qrSrc ? <button className="upload__clear" type="button" onClick={() => set({ qrSrc: '' })}>Reset</button> : null}
+              {c.qrSrc ? <button className="upload__clear" type="button" onClick={() => set({ qrSrc: '' })}>Start over</button> : null}
             </div>
             <div className="hint">White mark on a transparent ground. Stays on your device.</div>
           </div>
@@ -288,15 +288,15 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
       </div>
 
       <div className="group">
-        <h2>Animation</h2>
-        <button className="btn" onClick={onReplay} disabled={busy} style={{ width: '100%' }}>Test animation</button>
+        <h2>Motion</h2>
+        <button className="btn" onClick={onReplay} disabled={busy} style={{ width: '100%' }}>Play animation</button>
         <div className="slides__row" style={{ marginTop: 10 }}>
           <select className="fmt" value={animFmt} onChange={(e) => onAnimFmt(e.target.value as 'gif' | 'webp' | 'mp4')}>
             <option value="gif">GIF</option>
             <option value="webp">WebP</option>
             <option value="mp4">MP4</option>
           </select>
-          <button className="btn primary" onClick={onExportAnim} disabled={busy}>Export animated</button>
+          <button className="btn primary" onClick={onExportAnim} disabled={busy}>Save animation</button>
         </div>
         <div className="hint">
           Renders every frame from the timeline, so the file matches the preview and finishes on the full card.
@@ -306,12 +306,12 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
 
       <div className="actions">
         <button className="btn primary" onClick={onDownload} disabled={busy}>{multi ? 'Download slide' : 'Download PNG'}</button>
-        <button className="btn" onClick={onCopy} disabled={busy}>Copy PNG</button>
-        <button className="btn ghost" onClick={onReplay} disabled={busy}>Replay</button>
+        <button className="btn" onClick={onCopy} disabled={busy}>Copy image</button>
+        <button className="btn ghost" onClick={onReplay} disabled={busy}>Play again</button>
       </div>
       <div className="actions">
-        {multi && <button className="btn" onClick={onExportAll} disabled={busy}>All slides, PNG</button>}
-        <button className="btn" onClick={onExportPdf} disabled={busy}>PDF for LinkedIn</button>
+        {multi && <button className="btn" onClick={onExportAll} disabled={busy}>Download all</button>}
+        <button className="btn" onClick={onExportPdf} disabled={busy}>LinkedIn PDF</button>
       </div>
       <div className="toast">{toast}</div>
       <div className="hint">

@@ -67,7 +67,7 @@ export const EFFECTS: { id: Effect; label: string }[] = [
 ]
 
 export const ANIMS: { id: Anim; label: string }[] = [
-  { id: 'type', label: 'Type the headline' },
+  { id: 'type', label: 'Typing' },
   { id: 'rise', label: 'Rise and fade' },
   { id: 'fade', label: 'Fade only' },
   { id: 'wipe', label: 'Wipe up' },
