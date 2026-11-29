@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Anim } from './types'
 
-export const DURATION = 1500
+export const DURATION = 3200
 
 export function clamp01(v: number) {
   return v < 0 ? 0 : v > 1 ? 1 : v

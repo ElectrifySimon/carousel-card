@@ -37,6 +37,7 @@ export async function recordVideo(
   fps: number,
   background: string,
   onProgress?: (done: number, total: number) => void,
+  holdFrames = 24,
 ): Promise<VideoResult> {
   const pick = MIMES.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m.mime))
   if (!pick) throw new Error('this browser cannot record video')
@@ -80,7 +81,7 @@ export async function recordVideo(
   // Redraw the last frame a few times so the encoder sees the finished card
   // rather than stopping on the last letter typed.
   const lastBmp = await createImageBitmap(stills[stills.length - 1])
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < holdFrames; i++) {
     ctx.drawImage(lastBmp, 0, 0, w, h)
     await sleep(step)
   }
@@ -134,6 +135,7 @@ export async function recordWebp(
   delayMs: number,
   background: string,
   onProgress?: (done: number, total: number) => void,
+  holdFrames = 12,
 ): Promise<{ blob: Blob; frames: number; w: number; h: number }> {
   const first = await frameBitmap(node, background)
   const w = first.width
@@ -147,6 +149,20 @@ export async function recordWebp(
   if (!ctx) throw new Error('canvas unavailable')
 
   const anmfs: Uint8Array[] = []
+  let lastPayload: Uint8Array | null = null
+  const push = (payload: Uint8Array) => {
+    const head = new Uint8Array(16)
+    head.set(u24(0), 0)
+    head.set(u24(0), 3)
+    head.set(u24(w - 1), 6)
+    head.set(u24(h - 1), 9)
+    head.set(u24(delayMs), 12)
+    head[15] = 0
+    const body = new Uint8Array(head.length + payload.length)
+    body.set(head, 0)
+    body.set(payload, head.length)
+    anmfs.push(chunk('ANMF', body))
+  }
   for (let i = 0; i < frames; i++) {
     setT(frames === 1 ? 1 : i / (frames - 1))
     await nextPaint()
@@ -157,19 +173,12 @@ export async function recordWebp(
       cv.toBlob((b) => (b ? resolve(b) : reject(new Error('webp encode failed'))), 'image/webp', 0.9)
     })
     const payload = framePayload(await still.arrayBuffer())
-    const head = new Uint8Array(16)
-    head.set(u24(0), 0)
-    head.set(u24(0), 3)
-    head.set(u24(w - 1), 6)
-    head.set(u24(h - 1), 9)
-    head.set(u24(delayMs), 12)
-    head[15] = 0 // blend and dispose: replace the frame
-    const body = new Uint8Array(head.length + payload.length)
-    body.set(head, 0)
-    body.set(payload, head.length)
-    anmfs.push(chunk('ANMF', body))
+    lastPayload = payload
+    push(payload)
     onProgress?.(i + 1, frames)
   }
+  // A quarter of the run is the finished card, held.
+  if (lastPayload) for (let i = 0; i < holdFrames; i++) push(lastPayload)
 
   const vp8x = new Uint8Array(10)
   vp8x[0] = 0x02 | 0x10 // animation + alpha
