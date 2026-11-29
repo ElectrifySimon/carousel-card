@@ -15,6 +15,9 @@ type Props = {
   onToggleTheme: () => void
   slide: number
   onSlide: (i: number) => void
+  animFmt: 'gif' | 'webp' | 'mp4'
+  onAnimFmt: (v: 'gif' | 'webp' | 'mp4') => void
+  onExportAnim: () => void
 }
 
 const MODES: { id: Mode; label: string }[] = [
@@ -57,7 +60,7 @@ function Swatches(props: { values: string[]; current: string; onPick: (v: string
   )
 }
 
-export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportPdf, onReplay, busy, toast, theme, onToggleTheme, slide, onSlide }: Props) {
+export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportPdf, onReplay, busy, toast, theme, onToggleTheme, slide, onSlide, animFmt, onAnimFmt, onExportAnim }: Props) {
   const big = c.mode === 'bigtext'
   const multi = big
   const current: Slide = c.slides[Math.min(slide, c.slides.length - 1)] ?? { kicker: '', headline: '', sub: '' }
@@ -278,6 +281,23 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
             <div className="hint">White mark on a transparent ground. Stays on your device.</div>
           </div>
         )}
+      </div>
+
+      <div className="group">
+        <h2>Animation</h2>
+        <button className="btn" onClick={onReplay} disabled={busy} style={{ width: '100%' }}>Test animation</button>
+        <div className="slides__row" style={{ marginTop: 10 }}>
+          <select className="fmt" value={animFmt} onChange={(e) => onAnimFmt(e.target.value as 'gif' | 'webp' | 'mp4')}>
+            <option value="gif">GIF</option>
+            <option value="webp">WebP</option>
+            <option value="mp4">MP4</option>
+          </select>
+          <button className="btn primary" onClick={onExportAnim} disabled={busy}>Export animated</button>
+        </div>
+        <div className="hint">
+          Renders every frame from the timeline, so the file matches the preview and finishes on the full card.
+          MP4 depends on the browser: Chrome records MP4, others fall back to WebM.
+        </div>
       </div>
 
       <div className="actions">

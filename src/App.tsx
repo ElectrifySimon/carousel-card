@@ -6,6 +6,8 @@ import { StatCard } from './modes/StatCard'
 import { StoryChart } from './modes/StoryChart'
 import { cardBlob, copyPng, downloadBlob } from './lib/export'
 import { blobToJpeg, jpegsToPdf, type Jpeg } from './lib/pdf'
+import { recordGif } from './lib/gif'
+import { recordVideo, recordWebp } from './lib/anim'
 import { slug } from './lib/format'
 import { loadContent, saveContent } from './lib/store'
 import { DURATION } from './lib/timeline'
@@ -17,6 +19,7 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
   const [slide, setSlide] = useState(0)
+  const [animFmt, setAnimFmt] = useState<'gif' | 'webp' | 'mp4'>('gif')
   const [uiTheme, setUiTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('carousel-cards:theme')
     return saved === 'light' ? 'light' : 'dark'
@@ -142,6 +145,39 @@ export default function App() {
     }
   }
 
+
+  async function onExportAnim() {
+    if (!card.current) return
+    setBusy(true)
+    try {
+      const frames = animFmt === 'mp4' ? 48 : 36
+      const progress = (done: number, total: number) => setToast(`Rendering ${animFmt.toUpperCase()} ${done}/${total}`)
+      let blob: Blob
+      let name: string
+      if (animFmt === 'gif') {
+        const out = await recordGif(card.current, setT, frames, 42, c.bg, progress, 1600)
+        blob = out.blob
+        name = `${base}.gif`
+      } else if (animFmt === 'webp') {
+        const out = await recordWebp(card.current, setT, frames, 42, c.bg, progress)
+        blob = out.blob
+        name = `${base}.webp`
+      } else {
+        const out = await recordVideo(card.current, setT, frames, 24, c.bg, progress)
+        blob = out.blob
+        name = `${base}.${out.ext}`
+        if (out.ext === 'webm') setToast('This browser records WebM, not MP4')
+      }
+      downloadBlob(blob, name)
+      setToast(`${name.split('.').pop()?.toUpperCase()} saved, ${(blob.size / 1048576).toFixed(1)} MB`)
+    } catch (err) {
+      setToast('Animation failed: ' + (err instanceof Error ? err.message : String(err)))
+    } finally {
+      setT(1)
+      setBusy(false)
+    }
+  }
+
   useEffect(() => {
     const w = window as unknown as Record<string, unknown>
     w.__exportPng = async () => {
@@ -160,6 +196,7 @@ export default function App() {
         onToggleTheme={() => setUiTheme((v) => (v === 'dark' ? 'light' : 'dark'))}
         slide={active} onSlide={setSlide}
         onCopy={onCopy} onDownload={onDownload} onExportAll={onExportAll} onExportPdf={onExportPdf} onReplay={replay}
+        animFmt={animFmt} onAnimFmt={setAnimFmt} onExportAnim={onExportAnim}
       />
       <Stage w={dims.w} h={dims.h}>
         <div ref={card} className="sheet">
