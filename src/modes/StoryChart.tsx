@@ -1,12 +1,10 @@
-import { useState } from 'react'
 import { CardBackdrop } from '../components/CardBackdrop'
-import { EChart, type Anchor } from '../components/EChart'
+import { EChart } from '../components/EChart'
 import { rise } from '../lib/timeline'
 import { themeVars } from '../lib/theme'
 import type { Content } from '../lib/types'
 
 export function StoryChart({ c, w, h, t }: { c: Content; w: number; h: number; t: number }) {
-  const [anchors, setAnchors] = useState<Anchor[]>([])
   return (
     <div className={'card' + (h < w * 1.1 ? ' is-square' : '')} style={{ width: w, height: h, ...themeVars(c) }}>
       <CardBackdrop w={w} h={h} seed={53} effect={c.effect} accent={c.accent} bg={c.bg}  t={t} />
@@ -21,14 +19,7 @@ export function StoryChart({ c, w, h, t }: { c: Content; w: number; h: number; t
 
       <div className="chart-body" style={rise(t, 0.3, 0.62, 22)}>
         <div className="chart-wrap">
-          <EChart c={c} w={912} h={540} onAnchors={setAnchors} />
-          {anchors.map((a, i) => (
-            <div key={i} className={'anno' + (a.up ? ' up' : ' down')} style={{ left: a.x, top: a.y }}>
-              <span className="anno__dot" />
-              <span className="anno__line" />
-              <span className="anno__text">{a.title}</span>
-            </div>
-          ))}
+          <EChart c={c} w={912} h={540} t={t} showCallouts={t > 0.86} />
         </div>
         <div className="source">{c.source}</div>
         <div className="card__foot">

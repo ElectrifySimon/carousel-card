@@ -101,9 +101,15 @@ Rules learned the hard way:
 - **Every animation holds the finished card.** 48 hold frames for motion, `holdMs` for GIF, duplicated ANMF frames for WebP. Aim for a third of the run, minimum a quarter.
 - Export always ends with `setT(1)` so the editor shows the finished card.
 
+## Chart motion
+
+The chart is drawn from the card timeline, not from ECharts' animation clock, so a still frame, the preview and every export agree. `DRAW_FROM = 0.36`, `DRAW_TO = 0.82` in `EChart.tsx`. Bars grow one after another; line and area draw left to right with the leading point interpolated. `yAxis.max` is pinned to the full series so the scale never jumps mid-draw.
+
+Callouts are `markPoint` entries drawn by ECharts itself, gated on `t > 0.86`. Do not go back to DOM overlays positioned from `convertToPixel`: that path landed the dots 20 to 90px below the line depending on the label height, because the `up` variant reversed the column and the anchor is the block, not the point.
+
 ## QR
 
-`qrMode` is `off | link | text | image`. `link` and `text` are encoded client side with the `qrcode` package at 512px, margin 1, black on white, and drawn on a white plate. `image` runs the upload through `toWhiteQr()` which keeps a white mark on transparent and otherwise leaves it alone.
+`qrMode` is `off | link | text | image` and applies to all three modes, big text, number and chart. `link` and `text` are encoded client side with the `qrcode` package at 512px, margin 1, black on white, and drawn on a white plate. `image` runs the upload through `toWhiteQr()` which keeps a white mark on transparent and otherwise leaves it alone.
 
 ## Testing
 
