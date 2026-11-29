@@ -36,3 +36,7 @@ Push to `main`. The Pages workflow builds, applies the password gate when a `CAR
 ## Licence
 
 MIT.
+
+## Operating it
+
+`docs/RUNBOOK.md` is the full runbook: architecture, timing contract, export rules, layout constants, deploy and the traps. `tools/` holds the headless checks (`test_ui.py`, `test_anim.py`, `test_typing.py`) that drive the built app in chromium.
