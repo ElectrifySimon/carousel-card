@@ -91,7 +91,7 @@ export const starter: Content = {
     },
     {
       kicker: 'WHERE THE WASTE SITS',
-      headline: 'The loss is at the [point of use]',
+      headline: 'The same service, for [a fraction of the energy]',
       sub: 'An electric motor or a heat pump delivers the same service with a fraction of the energy that combustion needs.',
     },
     {
