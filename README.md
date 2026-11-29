@@ -1,25 +1,36 @@
-# Carousel cards
+<p align="center">
+  <img src="assets/logo.png" alt="" width="72" height="72">
+</p>
 
-Three card types in one editor: big-text carousels, single numbers, and story charts. Export PNG or a multi-page PDF that LinkedIn accepts as a document post.
+<h1 align="center">Carousel card</h1>
 
-Live at https://electrifysimon.github.io/carousel-card/
+<p align="center">Text, number and chart cards. Export as images, a PDF, or an animation.</p>
+
+<p align="center">
+  <a href="https://electrifysimon.github.io/carousel-card/"><img alt="live" src="https://img.shields.io/badge/live-open-FFB020?style=flat-square&labelColor=0E1116"></a>
+  <img alt="licence" src="https://img.shields.io/badge/licence-MIT-9AA3AD?style=flat-square&labelColor=0E1116">
+  <img alt="stack" src="https://img.shields.io/badge/React%2019%20%2B%20Vite-9AA3AD?style=flat-square&labelColor=0E1116">
+  <img alt="last commit" src="https://img.shields.io/github/last-commit/ElectrifySimon/carousel-card?style=flat-square&color=9AA3AD&labelColor=0E1116">
+</p>
 
 ## What it does
 
-- Big text: three default slides on electrification, each with its own kicker, headline and subline. The headline runs the full width between the rules.
-- Add, duplicate and delete slides; step through them with the arrows or the counter.
-- Background effect picked from seventeen drawn effects, plus flat.
-- Animation preset per document, including a typing effect that types the headline behind an accent caret.
-- QR code from a dropdown: none, link, text, or an uploaded image.
-- Number cards with a count-up hero value, delta against the first point, and a sparkline.
-- Chart cards with line, area or bar, callouts pinned to points, and a source line.
-- Background and accent set by colour picker or swatch, with the text colour derived from the ground.
-- 4:5 (1080 by 1350) or 1:1 (1080 by 1080).
-- Brackets in a headline, [like this], put that phrase in the accent colour.
-- Export: one slide, the whole PNG set, or a one-page-per-slide PDF.
-- Test animation button, then export the motion as GIF, animated WebP, or MP4. The frames are rendered from the same timeline the preview uses, so the file matches the card.
+Three card types in one editor, all drawn at exact pixel size.
 
-Nothing is uploaded. Content is kept in the browser's local storage.
+- **Text cards.** Kicker, headline, subline, date and footer. Wrapping a phrase in brackets puts it in the accent colour.
+- **Number cards.** A hero figure that counts up, the change against the first point, and a sparkline.
+- **Chart cards.** Line, area or bar, callouts pinned to chosen points, and a source line. The chart draws as the animation plays and each callout appears as the draw reaches it.
+
+One card is 4:5 (1080 by 1350) or 1:1 (1080 by 1080). Background, accent, font, entrance and QR code are set in the rail.
+
+## Export
+
+| Output | What you get |
+|---|---|
+| One slide | PNG at full card size |
+| Whole set | One PNG per slide |
+| LinkedIn PDF | One page per slide, ready to post as a document |
+| Animation | GIF, animated WebP or MP4, rendered from the same timeline as the preview |
 
 ## Run it
 
@@ -29,14 +40,22 @@ npm run dev      # local editor
 npm run build    # dist/, which is what Pages serves
 ```
 
-## Deploy
-
 Push to `main`. The Pages workflow builds, applies the password gate when a `CARD_PASSWORD` secret exists, and deploys.
+
+## How it works
+
+React 19 and Vite, no backend. Cards are captured with SnapDOM, charts are drawn with ECharts, and the animation frames come from the same timeline the preview uses, so the file matches what you saw. Settings stay in the browser's local storage. Nothing is uploaded.
+
+`docs/RUNBOOK.md` holds the architecture, the timing contract, the layout constants and the traps. `tools/` holds the headless checks.
+
+## Limits
+
+- One page, one author, no accounts.
+- The published site is passphrase gated.
+- Charts take a typed series, not a file upload.
 
 ## Licence
 
-MIT.
+MIT. See `LICENSE`.
 
-## Operating it
 
-`docs/RUNBOOK.md` is the full runbook: architecture, timing contract, export rules, layout constants, deploy and the traps. `tools/` holds the headless checks (`test_ui.py`, `test_anim.py`, `test_typing.py`) that drive the built app in chromium.
