@@ -62,7 +62,7 @@ Card is 1080x1350 (4:5) or 1080x1080 (1:1). Big text uses `padX = 86`.
 - Order inside the band: kicker, headline, subline. The accent rule sits at `bottom: 196px` (square 172), the footer at `bottom: 74px` (square 60).
 - Headline size ladder by character count: 140 / 120 / 104 / 88 / 74 / 62 px, times 0.86 in square.
 - Headline has `margin-left: -.02em` as an optical correction so the ink edge lines up with the kicker above it.
-- Number and chart modes use the default card padding (72px) and their blocks run the full inner width: `.take`, `.chart-head`, `.chart-wrap` at `max-width: none` / `width: 100%`.
+- Number and chart modes use the default card padding (72px) and their blocks run the full inner width: `.take`, `.chart-head`, `.chart-wrap` at `max-width: none` / `width: 100%`. The ECharts host div is `width: 100%` (not the `w` prop, which was a stale 912), the grid is `left 6 / right 6` with `containLabel`, and the category axis uses `boundaryGap: false` so the series reaches both edges. The sparkline is sized from the card width, not a constant.
 
 If Simon says the block sits too high or too low, change one number, the band's `top`. 20px steps; 338 is the current accepted position.
 

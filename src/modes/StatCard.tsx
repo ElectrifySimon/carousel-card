@@ -20,6 +20,7 @@ export function StatCard({ c, w, h, t }: { c: Content; w: number; h: number; t: 
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).length + (c.unit ? c.unit.length * 0.6 : 0)
+  const takeSize = c.takeaway.length <= 55 ? 68 : c.takeaway.length <= 80 ? 60 : c.takeaway.length <= 115 ? 52 : 44
   const valueSize = chars <= 4 ? 252 : chars <= 5 ? 220 : chars <= 6 ? 190 : chars <= 7 ? 164
     : chars <= 8 ? 142 : chars <= 9 ? 124 : chars <= 11 ? 108 : 92
   return (
@@ -36,7 +37,7 @@ export function StatCard({ c, w, h, t }: { c: Content; w: number; h: number; t: 
         {c.unit ? <span className="stat__unit">{" " + c.unit}</span> : null}
       </div>
 
-      <p className="take" style={rise(t, 0.34, 0.62)}>{c.takeaway}</p>
+      <p className="take" style={{ fontSize: takeSize, ...rise(t, 0.34, 0.62) }}>{c.takeaway}</p>
 
       {delta !== 0 && (
         <div className="delta" style={rise(t, 0.46, 0.66, 10)}>
@@ -46,7 +47,7 @@ export function StatCard({ c, w, h, t }: { c: Content; w: number; h: number; t: 
       )}
 
       <div className="spark" style={rise(t, 0.5, 0.8, 14)}>
-        <Spark csv={c.csv} w={880} h={120} accent={c.accent} />
+        <Spark csv={c.csv} w={w - 144} h={h < w * 1.1 ? 116 : 140} accent={c.accent} />
       </div>
 
       <div className="card__foot" style={rise(t, 0.62, 0.84)}>

@@ -118,7 +118,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   letter-spacing:-.075em;color:var(--accent);text-shadow:0 0 60px var(--accent-18)}
 .ghost{position:absolute;left:8px;top:8px;color:transparent;-webkit-text-stroke:2px var(--accent-35);z-index:-1}
 .stat__unit{font-size:70px;letter-spacing:-.02em;color:var(--text);font-family:inherit}
-.take{font-family:var(--font-display,inherit);position:relative;z-index:4;margin:40px 0 0;font-size:42px;line-height:1.18;letter-spacing:-.022em;max-width:none}
+.take{font-family:var(--font-display,inherit);position:relative;z-index:4;margin:44px 0 0;font-size:48px;line-height:1.14;letter-spacing:-.022em;max-width:none}
 .delta{position:relative;z-index:4;margin-top:24px;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
   font-family:ui-monospace,monospace;font-size:19px;letter-spacing:.06em;color:var(--accent);
   border:1px solid var(--accent-dim);border-radius:999px;padding:9px 16px;background:var(--accent-35)}
@@ -126,7 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .spark{position:relative;z-index:4;margin-top:auto;padding-top:30px}
 
 /* chart */
-.chart-head{font-family:var(--font-display,inherit);position:relative;z-index:4;margin:34px 0 0;font-size:60px;line-height:1.05;
+.chart-head{font-family:var(--font-display,inherit);position:relative;z-index:4;margin:34px 0 0;font-size:66px;line-height:1.05;
   letter-spacing:-.028em;font-weight:620;max-width:none;text-wrap:balance}
 .chart-sub{position:relative;z-index:4;margin:16px 0 0;font-size:25px;color:var(--muted)}
 .chart-body{position:relative;z-index:4;margin-top:30px;padding-top:10px}
