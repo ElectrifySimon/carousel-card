@@ -1,24 +1,42 @@
+export type Mode = 'bigtext' | 'number' | 'chart'
 export type Format = '4:5' | '1:1'
-export type Anim = 'rise' | 'fade' | 'wipe' | 'blur' | 'none'
+export type Anim = 'type' | 'rise' | 'fade' | 'wipe' | 'blur' | 'none'
+export type QrMode = 'off' | 'link' | 'text' | 'image'
 export type Slide = { kicker: string; headline: string; sub: string }
 export type Effect =
   | 'aurora' | 'mesh' | 'grid' | 'rings' | 'waves' | 'contour' | 'scan' | 'prism' | 'orbit'
   | 'beam' | 'strata' | 'grain' | 'halftone' | 'caustics' | 'chroma' | 'ribbon' | 'eclipse'
   | 'flat'
 export type FontId = 'grotesk' | 'playfair' | 'system' | 'mono' | 'inter' | 'bebas' | 'dmserif' | 'archivo' | 'oswald'
+export type ChartType = 'line' | 'area' | 'bar'
 
 export type Content = {
+  mode: Mode
   format: Format
   effect: Effect
   anim: Anim
+  font: FontId
+  chartType: ChartType
+  qrMode: QrMode
+  qrText: string
+  qrSrc: string
+  accent: string
+  bg: string
+  kicker: string
+  headline: string
+  sub: string
+  date: string
+  who: string
+  where: string
+  value: number
+  unit: string
+  takeaway: string
+  source: string
+  csv: string
+  callouts: string
   slides: Slide[]
   masthead: string
   tagline: string
-  font: FontId
-  accent: string
-  bg: string
-  who: string
-  where: string
 }
 
 export const DIMS: Record<Format, { w: number; h: number }> = {
@@ -48,6 +66,7 @@ export const EFFECTS: { id: Effect; label: string }[] = [
 ]
 
 export const ANIMS: { id: Anim; label: string }[] = [
+  { id: 'type', label: 'Type the headline' },
   { id: 'rise', label: 'Rise and fade' },
   { id: 'fade', label: 'Fade only' },
   { id: 'wipe', label: 'Wipe up' },
@@ -67,6 +86,12 @@ export const FONTS: { id: FontId; label: string; stack: string }[] = [
   { id: 'oswald', label: 'Oswald', stack: "'Oswald', 'Archivo', Impact, sans-serif" },
 ]
 
+export const CHART_TYPES: { id: ChartType; label: string }[] = [
+  { id: 'line', label: 'Line' },
+  { id: 'area', label: 'Area' },
+  { id: 'bar', label: 'Bar' },
+]
+
 export const PALETTES: { id: string; label: string; accent: string; bg: string }[] = [
   { id: 'electric', label: 'Electric lime', accent: '#cdff4a', bg: '#07080a' },
   { id: 'ice', label: 'Ice cyan', accent: '#5ee8ff', bg: '#060b12' },
@@ -80,9 +105,29 @@ export const ACCENTS = ['#cdff4a', '#5ee8ff', '#ffb45e', '#ff6fae', '#b48cff', '
 export const GROUNDS = ['#07080a', '#101318', '#0a1220', '#140f14', '#0d1410', '#f2f0ea', '#e7ebee']
 
 export const starter: Content = {
+  mode: 'bigtext',
   format: '4:5',
   effect: 'aurora',
-  anim: 'rise',
+  anim: 'type',
+  font: 'grotesk',
+  chartType: 'area',
+  qrMode: 'off',
+  qrText: '',
+  qrSrc: '',
+  accent: '#cdff4a',
+  bg: '#07080a',
+  kicker: 'THE NUMBER',
+  headline: 'Annual additions',
+  sub: 'Concentrated solar, world',
+  date: '27 NOV 2026',
+  who: 'Simon Benmarraze',
+  where: 'IRENA · IITC',
+  value: 131,
+  unit: 'GW',
+  takeaway: 'Concentrated solar capacity added in 2025, a record year',
+  source: 'IRENA analysis, 2026',
+  csv: '2019,24\n2020,29\n2021,33\n2022,41\n2023,58\n2024,86\n2025,131',
+  callouts: '3,Slow start\n6,Record year',
   slides: [
     {
       kicker: 'ELECTRIFICATION',
@@ -90,9 +135,9 @@ export const starter: Content = {
       sub: 'A share of final energy counts fuel burned. A share of useful energy counts the service actually delivered.',
     },
     {
-      kicker: 'WHERE THE WASTE SITS',
-      headline: 'The same service, for [a fraction of the energy]',
-      sub: 'An electric motor or a heat pump delivers the same service with a fraction of the energy that combustion needs.',
+      kicker: 'THE SAME SERVICE',
+      headline: 'One unit of electricity, [three units of heat]',
+      sub: 'A heat pump or a motor delivers the same service with a fraction of the input that combustion needs.',
     },
     {
       kicker: 'TWO NUMBERS, NOT ONE',
@@ -102,9 +147,4 @@ export const starter: Content = {
   ],
   masthead: 'THE ENERGY EDIT',
   tagline: 'Electrification · Grids · Planning',
-  font: 'grotesk',
-  accent: '#cdff4a',
-  bg: '#07080a',
-  who: 'Simon Benmarraze',
-  where: 'IRENA · IITC',
 }

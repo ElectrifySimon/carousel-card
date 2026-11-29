@@ -1,4 +1,5 @@
 import { CardBackdrop } from '../components/CardBackdrop'
+import { QrCode } from '../components/QrCode'
 import { entrance } from '../lib/timeline'
 import { themeVars } from '../lib/theme'
 import type { Content } from '../lib/types'
@@ -6,58 +7,81 @@ import type { Content } from '../lib/types'
 type Props = { c: Content; w: number; h: number; t: number; index: number }
 
 /** [brackets] mark the phrase that takes the accent colour. */
-function highlight(text: string) {
-  return text.split(/\[(.+?)\]/g).map((part, i) =>
-    i % 2 ? <span key={i} className="car-hl">{part}</span> : part
+type Part = { text: string; hl: boolean }
+
+function parse(text: string): Part[] {
+  return text.split(/\[(.+?)\]/g).map((chunk, i) => ({ text: chunk, hl: i % 2 === 1 }))
+}
+
+function Typed({ text, shown }: { text: string; shown: number }) {
+  let left = shown
+  return (
+    <>
+      {parse(text).map((part, i) => {
+        if (left <= 0) return null
+        const slice = part.text.slice(0, left)
+        left -= part.text.length
+        return part.hl ? <span key={i} className="car-hl">{slice}</span> : <span key={i}>{slice}</span>
+      })}
+    </>
   )
 }
 
-/**
- * One slide of a carousel. The type ladder is driven by the headline length and
- * by the frame it actually gets, the same rule the event card uses, so a long
- * line steps down instead of colliding with the footer.
- */
 export function Carousel({ c, w, h, t, index }: Props) {
-  const slide = c.slides[Math.min(index, c.slides.length - 1)] ?? c.slides[0]
-  const square = h < w * 1.1
-  const n = slide.headline.length
-  const ladder = n > 96 ? 46 : n > 78 ? 54 : n > 60 ? 64 : n > 44 ? 74 : n > 30 ? 86 : 96
-  const size = Math.round(ladder * (square ? 0.9 : 1))
-  const padX = square ? 72 : 86
+  const slide = c.slides[Math.min(index, Math.max(0, c.slides.length - 1))] ?? { kicker: '', headline: '', sub: '' }
   const anim = c.anim
+  const square = h < w * 1.1
+  const padX = square ? 72 : 86
+  const total = slide.headline.replace(/[[\]]/g, '').length
+  const typing = anim === 'type'
+
+  // the headline types from 6% to 62% of the timeline, then the subline lands
+  const typedShare = typing ? Math.min(1, Math.max(0, (t - 0.06) / 0.56)) : 1
+  const shown = Math.round(typedShare * total)
+
+  const n = total
+  const ladder = n > 110 ? 62 : n > 86 ? 74 : n > 66 ? 88 : n > 48 ? 104 : n > 32 ? 120 : 140
+  const size = Math.round(ladder * (square ? 0.86 : 1))
+
   const count = `${String(index + 1).padStart(2, '0')} / ${String(c.slides.length).padStart(2, '0')}`
+  const qrValue = c.qrMode === 'link' || c.qrMode === 'text' ? c.qrText : ''
+  const lightGround = /^#(f|e)/i.test(c.bg)
 
   return (
-    <div
-      className={'card car' + (square ? ' is-square' : '')}
-      style={{ width: w, height: h, ...themeVars(c) } as React.CSSProperties}
-    >
-      <CardBackdrop w={w} h={h} effect={c.effect} accent={c.accent} bg={c.bg} t={t} />
+    <div className={'card car' + (square ? ' is-square' : '')} style={{ width: w, height: h, ...themeVars(c) }}>
+      <CardBackdrop w={w} h={h} seed={71} effect={c.effect} accent={c.accent} bg={c.bg} t={t} />
+      <div className="frame" />
 
-      <header className="car-top" style={{ left: padX, right: padX, ...entrance(anim, t, 0, 0.18, 12) }}>
+      <header className="car-top" style={{ left: padX, right: padX, ...entrance(anim === 'type' ? 'fade' : anim, t, 0, 0.18, 12) }}>
         <span className="car-masthead">{c.masthead || 'THE ENERGY EDIT'}</span>
         <span className="car-count">{count}</span>
       </header>
 
       <div className="car-copy" style={{ left: padX, right: padX }}>
-        <div className="car-copy__in" style={entrance(anim, t, 0.06, 0.5, 26)}>
-          <span className="car-kicker">{slide.kicker || 'CAROUSEL'}</span>
-          <h1 className="car-headline" style={{ fontSize: size }}>{highlight(slide.headline)}</h1>
-          <p className="car-sub" style={entrance(anim, t, 0.24, 0.72, 18)}>{slide.sub}</p>
+        <div className="car-copy__in">
+          <span className="car-kicker" style={entrance(anim === 'type' ? 'fade' : anim, t, 0, 0.14, 10)}>{slide.kicker}</span>
+          <h1 className="car-headline" style={{ fontSize: size, ...(typing ? {} : entrance(anim, t, 0.1, 0.56, 24)) }}>
+            {typing ? <Typed text={slide.headline} shown={shown} /> : parse(slide.headline).map((p, i) => p.hl ? <span key={i} className="car-hl">{p.text}</span> : <span key={i}>{p.text}</span>)}
+            {typing && t < 0.99 ? <span className="car-caret" aria-hidden="true" /> : null}
+          </h1>
+          <p className="car-sub" style={entrance(anim === 'type' ? 'rise' : anim, t, typing ? 0.64 : 0.3, 0.86, 16)}>{slide.sub}</p>
         </div>
       </div>
 
-      <div className="car-rule" style={{ left: padX, ...entrance(anim, t, 0.5, 0.72, 10) }} />
+      <div className="car-rule" style={{ left: padX, ...entrance(anim === 'type' ? 'fade' : anim, t, 0.78, 0.94, 8) }} />
 
-      <footer className="car-foot" style={{ left: padX, right: padX, ...entrance(anim, t, 0.58, 0.85, 14) }}>
+      <footer className="car-foot" style={{ left: padX, right: padX }}>
         <div className="byline">
           <div className="car-tagline">{c.tagline}</div>
           <div className="who">{c.who}</div>
           <div className="where">{c.where}</div>
         </div>
+        {c.qrMode === 'image' && c.qrSrc ? (
+          <div className="car-qr car-qr--image"><img src={c.qrSrc} alt="" /></div>
+        ) : qrValue ? (
+          <QrCode value={qrValue} size={square ? 104 : 124} light={lightGround} />
+        ) : null}
       </footer>
-
-      <div className="grain" />
     </div>
   )
 }
