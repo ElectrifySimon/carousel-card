@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ControlRail } from './components/ControlRail'
 import { Stage } from './components/Stage'
 import { Carousel } from './modes/Carousel'
+import { StatCard } from './modes/StatCard'
+import { StoryChart } from './modes/StoryChart'
 import { cardBlob, copyPng, downloadBlob } from './lib/export'
 import { blobToJpeg, jpegsToPdf, type Jpeg } from './lib/pdf'
 import { slug } from './lib/format'
@@ -22,6 +24,7 @@ export default function App() {
   const card = useRef<HTMLDivElement>(null)
   const raf = useRef(0)
   const dims = DIMS[c.format]
+  const multi = c.mode === 'bigtext'
 
   useEffect(() => { saveContent(c) }, [c])
   useEffect(() => {
@@ -31,7 +34,6 @@ export default function App() {
 
   const replay = useCallback(() => {
     cancelAnimationFrame(raf.current)
-    // rAF never fires in a hidden tab, so the slide would sit blank at t=0
     if (document.hidden) { setT(1); return }
     const start = performance.now()
     const loop = (now: number) => {
@@ -43,24 +45,28 @@ export default function App() {
     raf.current = requestAnimationFrame(loop)
   }, [])
 
-  useEffect(() => { replay() }, [c.format, c.effect, c.anim, replay])
+  useEffect(() => { replay() }, [c.format, c.effect, c.mode, c.anim, replay])
   useEffect(() => { replay() }, [slide, replay])
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
 
   const set = (patch: Partial<Content>) => setC((prev) => ({ ...prev, ...patch }))
 
-  const active = Math.min(slide, Math.max(0, c.slides.length - 1))
+  const active = multi ? Math.min(slide, Math.max(0, c.slides.length - 1)) : 0
 
-  const base = useMemo(
-    () => `${new Date().toISOString().slice(0, 10)}-carousel-${slug(c.slides[0]?.headline.replace(/[[\]]/g, '') ?? '')}`,
-    [c.slides]
-  )
+  const base = useMemo(() => {
+    if (c.mode === 'bigtext') {
+      const head = c.slides[0]?.headline.replace(/[[\]]/g, '') ?? ''
+      return `${new Date().toISOString().slice(0, 10)}-big-text-${slug(head)}`
+    }
+    if (c.mode === 'number') return `${new Date().toISOString().slice(0, 10)}-number-${slug(c.takeaway || c.headline)}`
+    return `${new Date().toISOString().slice(0, 10)}-chart-${slug(c.headline)}`
+  }, [c])
 
   const wait = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
 
   async function capture(i: number): Promise<Blob | null> {
     if (!card.current) return null
-    if (i !== active) {
+    if (multi && i !== active) {
       setSlide(i)
       await wait()
     }
@@ -74,7 +80,7 @@ export default function App() {
       if (!blob) return
       const ok = await copyPng(blob)
       if (ok) setToast(`Copied ${dims.w}x${dims.h}`)
-      else { downloadBlob(blob, `${base}-${String(active + 1).padStart(2, '0')}.png`); setToast('Clipboard blocked, downloaded instead') }
+      else { downloadBlob(blob, `${base}.png`); setToast('Clipboard blocked, downloaded instead') }
     } finally {
       setBusy(false)
     }
@@ -82,11 +88,12 @@ export default function App() {
 
   async function onDownload() {
     setBusy(true)
+    setT(1)
     try {
       const blob = await capture(active)
       if (!blob) return
-      downloadBlob(blob, `${base}-${String(active + 1).padStart(2, '0')}.png`)
-      setToast(`Saved slide ${active + 1} at ${dims.w}x${dims.h}`)
+      downloadBlob(blob, multi ? `${base}-${String(active + 1).padStart(2, '0')}.png` : `${base}.png`)
+      setToast(`Saved at ${dims.w}x${dims.h}`)
     } finally {
       setBusy(false)
     }
@@ -118,11 +125,12 @@ export default function App() {
     setT(1)
     try {
       const pages: Jpeg[] = []
-      for (let i = 0; i < c.slides.length; i++) {
+      const count = multi ? c.slides.length : 1
+      for (let i = 0; i < count; i++) {
         const blob = await capture(i)
         if (!blob) continue
         pages.push(await blobToJpeg(blob, dims.w, dims.h))
-        setToast(`Building PDF ${i + 1}/${c.slides.length}`)
+        setToast(`Building PDF ${i + 1}/${count}`)
       }
       const pdf = jpegsToPdf(pages, dims.w, dims.h)
       downloadBlob(pdf, `${base}.pdf`)
@@ -142,7 +150,7 @@ export default function App() {
       const v = new DataView(await blob.arrayBuffer())
       return { bytes: blob.size, w: v.getUint32(16), h: v.getUint32(20) }
     }
-    w.__setTimeline = (v: number) => setT(v)
+    w.__setTimeline = (v: number) => { cancelAnimationFrame(raf.current); setT(v) }
   })
 
   return (
@@ -155,7 +163,9 @@ export default function App() {
       />
       <Stage w={dims.w} h={dims.h}>
         <div ref={card} className="sheet">
-          <Carousel c={c} w={dims.w} h={dims.h} t={t} index={active} />
+          {c.mode === 'bigtext' && <Carousel c={c} w={dims.w} h={dims.h} t={t} index={active} />}
+          {c.mode === 'number' && <StatCard c={c} w={dims.w} h={dims.h} t={t} />}
+          {c.mode === 'chart' && <StoryChart c={c} w={dims.w} h={dims.h} t={t} />}
         </div>
       </Stage>
     </div>

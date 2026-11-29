@@ -276,19 +276,19 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 .card.car .car-tagline{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-2);margin-bottom:10px}
 .card.car .car-count{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.18em;color:var(--ink-2)}
-.card.car .car-copy{position:absolute;top:150px;bottom:236px;z-index:4;display:flex;flex-direction:column;justify-content:center}
-.card.car .car-copy__in{max-width:840px;will-change:transform,opacity,clip-path}
+.card.car .car-copy{position:absolute;top:120px;bottom:238px;z-index:4;display:flex;flex-direction:column;justify-content:center}
+.card.car .car-copy__in{width:100%;max-width:none}
 .card.car .car-headline{margin:0;font-family:var(--font-display,inherit);font-weight:600;line-height:.98;
-  letter-spacing:-.022em;color:var(--ink);max-width:840px;text-wrap:balance;hyphens:none}
-.card.car .car-sub{margin:28px 0 0;font-size:26px;line-height:1.45;color:var(--ink-2);max-width:700px;font-weight:450}
+  letter-spacing:-.022em;color:var(--ink);max-width:none;text-wrap:balance;hyphens:none}
+.card.car .car-sub{margin:30px 0 0;font-size:27px;line-height:1.44;color:var(--ink-2);max-width:none;font-weight:450}
 .card.car .car-rule{position:absolute;bottom:196px;width:88px;height:3px;background:var(--accent);z-index:4;
   box-shadow:0 0 24px var(--accent-50)}
 .card.car .car-foot{position:absolute;bottom:74px;display:flex;align-items:center;z-index:5}
 .card.car .who{font-family:var(--font-display,inherit);font-size:24px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
 .card.car .where{font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-top:6px}
 .card.car.is-square .car-top{top:60px}
-.card.car.is-square .car-copy{top:132px;bottom:210px}
-.card.car.is-square .car-sub{font-size:24px;max-width:620px;margin-top:24px}
+.card.car.is-square .car-copy{top:108px;bottom:206px}
+.card.car.is-square .car-sub{font-size:24px;max-width:none;margin-top:24px}
 .card.car.is-square .car-rule{bottom:172px;width:78px}
 .card.car.is-square .car-foot{bottom:60px}
 
@@ -345,3 +345,11 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 .card.ev.is-square.p-left .portrait-wrap{max-width:56%}
 .card.ev.is-square.p-left .card__foot{left:58%}
 .card.ev.is-square.p-left .foot-rule{left:58%;width:110px}
+
+.card.car .car-caret{display:inline-block;width:.55em;height:.92em;margin-left:.06em;vertical-align:-.08em;
+  background:var(--accent-text);animation:car-blink .9s steps(1,end) infinite}
+@keyframes car-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.card.car .car-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
+.card.car .qr{background:#fff;padding:9px;box-sizing:content-box;flex:none;line-height:0}
+.card.car .qr img{display:block;width:100%;height:100%}
+.card.car .car-qr--image img{width:124px;height:124px;object-fit:contain;background:#fff;padding:9px;box-sizing:content-box}
