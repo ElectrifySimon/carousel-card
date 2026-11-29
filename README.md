@@ -57,5 +57,3 @@ React 19 and Vite, no backend. Cards are captured with SnapDOM, charts are drawn
 ## Licence
 
 MIT. See `LICENSE`.
-
-
