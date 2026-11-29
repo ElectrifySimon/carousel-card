@@ -17,6 +17,7 @@ Live at https://electrifysimon.github.io/carousel-card/
 - 4:5 (1080 by 1350) or 1:1 (1080 by 1080).
 - Brackets in a headline, [like this], put that phrase in the accent colour.
 - Export: one slide, the whole PNG set, or a one-page-per-slide PDF.
+- Test animation button, then export the motion as GIF, animated WebP, or MP4. The frames are rendered from the same timeline the preview uses, so the file matches the card.
 
 Nothing is uploaded. Content is kept in the browser's local storage.
 
