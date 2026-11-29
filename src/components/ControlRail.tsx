@@ -311,7 +311,7 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
       </div>
       <div className="actions">
         {multi && <button className="btn" onClick={onExportAll} disabled={busy}>Download all</button>}
-        <button className="btn" onClick={onExportPdf} disabled={busy}>LinkedIn PDF</button>
+        <button className="btn" onClick={onExportPdf} disabled={busy}>PDF carousel</button>
       </div>
       <div className="toast">{toast}</div>
       <div className="hint">

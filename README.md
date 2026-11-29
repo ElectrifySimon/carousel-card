@@ -18,7 +18,7 @@
 Three card types in one editor, all drawn at exact pixel size.
 
 - **Text cards.** Kicker, headline, subline, date and footer. Wrapping a phrase in brackets puts it in the accent colour.
-- **Number cards.** A hero figure that counts up, the change against the first point, and a sparkline.
+- **Number cards.** One main figure that counts up, the change against the first point, and a sparkline.
 - **Chart cards.** Line, area or bar, callouts pinned to chosen points, and a source line. The chart draws as the animation plays and each callout appears as the draw reaches it.
 
 One card is 4:5 (1080 by 1350) or 1:1 (1080 by 1080). Background, accent, font, entrance and QR code are set in the rail.
@@ -29,7 +29,7 @@ One card is 4:5 (1080 by 1350) or 1:1 (1080 by 1080). Background, accent, font, 
 |---|---|
 | One slide | PNG at full card size |
 | Whole set | One PNG per slide |
-| LinkedIn PDF | One page per slide, ready to post as a document |
+| PDF carousel | One page per slide, for a LinkedIn document post |
 | Animation | GIF, animated WebP or MP4, rendered from the same timeline as the preview |
 
 ## Run it
