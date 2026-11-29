@@ -21,7 +21,10 @@ export function EChart({ c, w, h, onAnchors }: Props) {
     chart.current = echarts.init(host.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
     const ro = new ResizeObserver(() => chart.current?.resize())
     ro.observe(host.current)
+    // the card is laid out after fonts and the rail settle, so size again
+    const timers = [0, 250, 900].map((ms) => window.setTimeout(() => chart.current?.resize(), ms))
     return () => {
+      timers.forEach((id) => window.clearTimeout(id))
       ro.disconnect()
       chart.current?.dispose()
       chart.current = null
@@ -44,11 +47,11 @@ export function EChart({ c, w, h, onAnchors }: Props) {
       animation: false,
       backgroundColor: 'transparent',
       textStyle: { fontFamily: family, color: '#f2f3f5' },
-      grid: { left: 8, right: 74, top: 30, bottom: 16, containLabel: true },
+      grid: { left: 6, right: 6, top: 28, bottom: 8, containLabel: true },
       xAxis: {
         type: 'category',
         data: labels,
-        boundaryGap: isBar,
+        boundaryGap: false,
         axisLine: { lineStyle: { color: 'rgba(255,255,255,.14)' } },
         axisTick: { show: false },
         axisLabel: { color: '#767c85', fontSize: 17, fontFamily: 'ui-monospace, monospace' },
@@ -85,7 +88,8 @@ export function EChart({ c, w, h, onAnchors }: Props) {
                 },
               }
             : undefined,
-          barMaxWidth: 54,
+          barMaxWidth: 62,
+          barCategoryGap: '10%',
         },
       ],
     }, true)
@@ -103,5 +107,5 @@ export function EChart({ c, w, h, onAnchors }: Props) {
     })
   }, [c])
 
-  return <div ref={host} style={{ width: w, height: h }} />
+  return <div ref={host} style={{ width: '100%', height: h }} />
 }
