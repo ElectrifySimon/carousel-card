@@ -2,6 +2,7 @@ import { CardBackdrop } from '../components/CardBackdrop'
 import { QrCode } from '../components/QrCode'
 import { entrance } from '../lib/timeline'
 import { themeVars } from '../lib/theme'
+import { typedCount, typingSchedule } from '../lib/typing'
 import type { Content } from '../lib/types'
 
 type Props = { c: Content; w: number; h: number; t: number; index: number }
@@ -35,10 +36,11 @@ export function Carousel({ c, w, h, t, index }: Props) {
   const total = slide.headline.replace(/[[\]]/g, '').length
   const typing = anim === 'type'
 
-  // the headline types from 6% to 62% of the timeline, then the subline lands
-  const typedShare = typing ? Math.min(1, Math.max(0, (t - 0.06) / 0.56)) : 1
-  const shown = Math.round(typedShare * total)
-
+  // the headline types from 4% to 72% of the timeline on a human rhythm,
+  // then the subline lands and the finished card rests
+  const typedShare = typing ? Math.min(1, Math.max(0, (t - 0.04) / 0.68)) : 1
+  const schedule = typingSchedule(slide.headline.replace(/[[\]]/g, ''))
+  const shown = typing ? typedCount(schedule, typedShare) : total
   const n = total
   const ladder = n > 110 ? 62 : n > 86 ? 74 : n > 66 ? 88 : n > 48 ? 104 : n > 32 ? 120 : 140
   const size = Math.round(ladder * (square ? 0.86 : 1))

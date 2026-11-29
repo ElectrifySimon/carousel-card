@@ -150,9 +150,9 @@ export default function App() {
     if (!card.current) return
     setBusy(true)
     try {
-      const frames = 64
-      const delayMs = 50
-      const holdFrames = 32
+      const frames = 96
+      const delayMs = 58
+      const holdFrames = 48
       const progress = (done: number, total: number) => setToast(`Rendering ${animFmt.toUpperCase()} ${done}/${total}`)
       let blob: Blob
       let name: string
