@@ -18,88 +18,113 @@ export const DRAW_TO = 0.82
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
-/**
- * The chart is drawn from the card's own timeline, not from ECharts' clock, so
- * a still frame, the preview and every export agree. Bars grow one after the
- * other; line and area draw left to right with the leading point interpolated.
- */
-function revealData(values: number[], t: number, kind: Content['chartType']): (number | null)[] {
+function barReveal(values: number[], t: number): (number | null)[] {
   const n = values.length
   const r = clamp((t - DRAW_FROM) / (DRAW_TO - DRAW_FROM))
   if (r >= 1) return values
-  if (n <= 1) return values.map((v) => (r > 0 ? v : null))
-  if (kind === 'bar') {
-    return values.map((v, i) => {
-      const grow = clamp((r - i / n) * n)
-      return grow <= 0 ? null : v * grow
-    })
-  }
-  const k = r * (n - 1)
-  const idx = Math.floor(k)
-  const frac = k - idx
   return values.map((v, i) => {
-    if (i <= idx) return v
-    if (i === idx + 1) return values[idx] + (v - values[idx]) * frac
-    return null
+    const grow = clamp((r - i / n) * n)
+    return grow <= 0 ? null : v * grow
   })
 }
 
+/**
+ * Two canvases. The base one holds the axes, the grid and the labels and never
+ * changes. The top one holds only the series and is masked left to right, so a
+ * line or an area grows continuously instead of being refitted every frame
+ * (slicing the data made the spline swing like a lasso).
+ */
 export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
-  const host = useRef<HTMLDivElement>(null)
-  const chart = useRef<echarts.ECharts | null>(null)
+  const baseHost = useRef<HTMLDivElement>(null)
+  const overHost = useRef<HTMLDivElement>(null)
+  const base = useRef<echarts.ECharts | null>(null)
+  const over = useRef<echarts.ECharts | null>(null)
+
   useEffect(() => {
-    if (!host.current) return
-    chart.current = echarts.init(host.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
-    const ro = new ResizeObserver(() => chart.current?.resize())
-    ro.observe(host.current)
-    // the card is laid out after fonts and the rail settle, so size again
-    const timers = [0, 250, 900].map((ms) => window.setTimeout(() => chart.current?.resize(), ms))
+    if (!baseHost.current || !overHost.current) return
+    base.current = echarts.init(baseHost.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
+    over.current = echarts.init(overHost.current, undefined, { renderer: 'canvas', devicePixelRatio: 2 })
+    const ro = new ResizeObserver(() => {
+      base.current?.resize()
+      over.current?.resize()
+    })
+    ro.observe(baseHost.current)
+    const timers = [0, 250, 900].map((ms) =>
+      window.setTimeout(() => {
+        base.current?.resize()
+        over.current?.resize()
+      }, ms),
+    )
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
       ro.disconnect()
-      chart.current?.dispose()
-      chart.current = null
+      base.current?.dispose()
+      over.current?.dispose()
+      base.current = null
+      over.current = null
     }
   }, [])
 
-  useEffect(() => {
-    const ch = chart.current
-    if (!ch) return
-    const pts = parseSeries(c.csv)
-    const calls = parseCallouts(c.callouts)
-    const family = FONTS.find((f) => f.id === c.font)?.stack ?? FONTS[0].stack
-    const ac = c.accent
-    const labels = pts.map((p) => p.label)
-    const values = pts.map((p) => p.value)
-    const isBar = c.chartType === 'bar'
-    const isArea = c.chartType === 'area'
-    const yMax = Math.ceil(Math.max(...values, 1) * 1.1)
+  const pts = parseSeries(c.csv)
+  const labels = pts.map((p) => p.label)
+  const values = pts.map((p) => p.value)
+  const isBar = c.chartType === 'bar'
+  const isArea = c.chartType === 'area'
+  const yMax = Math.ceil(Math.max(...values, 1) * 1.1)
+  const family = FONTS.find((f) => f.id === c.font)?.stack ?? FONTS[0].stack
+  const ac = c.accent
+  const calls = parseCallouts(c.callouts)
 
-    ch.setOption(
+  // explicit grid, identical on both layers, so the overlay lines up exactly
+  const left = 14 + String(yMax).length * 10.5
+  const grid = { left, right: 8, top: 26, bottom: 34 }
+
+  useEffect(() => {
+    const b = base.current
+    const o = over.current
+    if (!b || !o) return
+    const axes = {
+      grid,
+      xAxis: {
+        type: 'category' as const,
+        data: labels,
+        boundaryGap: isBar,
+        axisLine: { lineStyle: { color: 'rgba(255,255,255,.14)' } },
+        axisTick: { show: false },
+        axisLabel: { color: '#767c85', fontSize: 17, fontFamily: 'ui-monospace, monospace' },
+      },
+      yAxis: {
+        type: 'value' as const,
+        min: 0,
+        max: yMax,
+        splitLine: { lineStyle: { color: 'rgba(255,255,255,.08)' } },
+        axisLabel: { color: '#767c85', fontSize: 17, fontFamily: 'ui-monospace, monospace' },
+      },
+    }
+
+    b.setOption(
       {
         animation: false,
         backgroundColor: 'transparent',
         textStyle: { fontFamily: family, color: '#f2f3f5' },
-        grid: { left: 6, right: 6, top: 28, bottom: 8, containLabel: true },
-        xAxis: {
-          type: 'category',
-          data: labels,
-          boundaryGap: false,
-          axisLine: { lineStyle: { color: 'rgba(255,255,255,.14)' } },
-          axisTick: { show: false },
-          axisLabel: { color: '#767c85', fontSize: 17, fontFamily: 'ui-monospace, monospace' },
-        },
-        yAxis: {
-          type: 'value',
-          min: 0,
-          max: yMax,
-          splitLine: { lineStyle: { color: 'rgba(255,255,255,.08)' } },
-          axisLabel: { color: '#767c85', fontSize: 17, fontFamily: 'ui-monospace, monospace' },
-        },
+        ...axes,
+        series: [{ type: 'line', data: [], silent: true }],
+      },
+      true,
+    )
+
+    o.setOption(
+      {
+        animation: false,
+        backgroundColor: 'transparent',
+        textStyle: { fontFamily: family, color: '#f2f3f5' },
+        ...axes,
+        xAxis: { ...axes.xAxis, axisLine: { show: false }, axisLabel: { show: false } },
+        yAxis: { ...axes.yAxis, splitLine: { show: false }, axisLabel: { show: false }, axisLine: { show: false } },
         series: [
           {
             type: isBar ? 'bar' : 'line',
-            data: revealData(values, t, c.chartType),
+            data: isBar ? barReveal(values, t) : values,
             smooth: !isBar,
             symbol: 'circle',
             symbolSize: 9,
@@ -159,8 +184,24 @@ export function EChart({ c, w, h, t = 1, showCallouts = false }: Props) {
       },
       true,
     )
-    ch.resize()
+    b.resize()
+    o.resize()
   }, [c, t, showCallouts])
 
-  return <div ref={host} style={{ width: '100%', height: h }} />
+  // the plot starts after the y-axis labels, so the mask must not eat them
+  const p = isBar ? 1 : (t - DRAW_FROM) / (DRAW_TO - DRAW_FROM)
+  const frac = clamp(p)
+  const plotFrom = (left / Math.max(w, 1)) * 100
+  const clip =
+    frac >= 1 ? 'none' : `inset(0 ${(1 - (plotFrom + frac * (100 - plotFrom - 1)) / 100) * 100}% 0 0)`
+
+  return (
+    <div className="chart-layer" style={{ position: 'relative', width: '100%', height: h }}>
+      <div ref={baseHost} style={{ position: 'absolute', inset: 0 }} />
+      <div
+        ref={overHost}
+        style={{ position: 'absolute', inset: 0, clipPath: clip, WebkitClipPath: clip }}
+      />
+    </div>
+  )
 }
