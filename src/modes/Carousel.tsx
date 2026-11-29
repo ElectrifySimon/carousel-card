@@ -56,7 +56,7 @@ export function Carousel({ c, w, h, t, index }: Props) {
 
       <header className="car-top" style={{ left: padX, right: padX, ...entrance(anim === 'type' ? 'fade' : anim, t, 0, 0.18, 12) }}>
         <span className="car-masthead">{c.masthead || 'THE ENERGY EDIT'}</span>
-        <span className="car-count">{count}</span>
+        {c.counter && <span className="car-count">{count}</span>}
       </header>
 
       <div className="car-copy" style={{ left: padX, right: padX }}>

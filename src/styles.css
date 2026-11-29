@@ -358,3 +358,6 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 .rail select option{background:var(--panel2);color:var(--text)}
 [data-theme="light"] .rail select option{background:#fff;color:#1a1c1f}
 .rail .slides__row .btn{flex:1}
+
+.rail .check{display:flex;align-items:center;gap:9px;margin:4px 0 2px;font-size:13px;color:var(--text)}
+.rail .check input{width:16px;height:16px;accent-color:var(--accent);margin:0}
