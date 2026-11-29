@@ -354,6 +354,7 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 .card.car .qr img{display:block;width:100%;height:100%}
 .card.car .car-qr--image img{width:124px;height:124px;object-fit:contain;background:#fff;padding:9px;box-sizing:content-box}
 
-.rail select.fmt{flex:1;min-width:0;appearance:none;background:var(--ui-2);color:var(--ui-ink);border:1px solid var(--ui-line);
-  border-radius:8px;padding:9px 10px;font:inherit;font-size:13px}
+.rail select.fmt{flex:1;min-width:0;width:auto;padding:9px 10px;font-size:13px}
+.rail select option{background:var(--panel2);color:var(--text)}
+[data-theme="light"] .rail select option{background:#fff;color:#1a1c1f}
 .rail .slides__row .btn{flex:1}
