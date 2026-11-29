@@ -276,7 +276,7 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 .card.car .car-tagline{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-2);margin-bottom:10px}
 .card.car .car-count{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.18em;color:var(--ink-2)}
-.card.car .car-copy{position:absolute;top:118px;bottom:238px;z-index:4;display:flex;flex-direction:column;justify-content:flex-start}
+.card.car .car-copy{position:absolute;top:338px;bottom:238px;z-index:4;display:flex;flex-direction:column;justify-content:flex-start}
 .card.car .car-copy__in{width:100%;max-width:none}
 .card.car .car-headline{margin:0 0 0 -.02em;font-family:var(--font-display,inherit);font-weight:600;line-height:.98;
   letter-spacing:-.022em;color:var(--ink);max-width:none;text-wrap:balance;hyphens:none}
@@ -287,7 +287,7 @@ input[type="range"]::-webkit-slider-thumb{appearance:none;width:16px;height:16px
 .card.car .who{font-family:var(--font-display,inherit);font-size:24px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
 .card.car .where{font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-top:6px}
 .card.car.is-square .car-top{top:60px}
-.card.car.is-square .car-copy{top:108px;bottom:206px}
+.card.car.is-square .car-copy{top:256px;bottom:206px}
 .card.car.is-square .car-sub{font-size:24px;max-width:none;margin-top:24px}
 .card.car.is-square .car-rule{bottom:172px;width:78px}
 .card.car.is-square .car-foot{bottom:60px}
