@@ -37,6 +37,7 @@ export type Content = {
   slides: Slide[]
   masthead: string
   tagline: string
+  counter: boolean
 }
 
 export const DIMS: Record<Format, { w: number; h: number }> = {
@@ -147,4 +148,5 @@ export const starter: Content = {
   ],
   masthead: 'THE ENERGY EDIT',
   tagline: 'Electrification · Grids · Planning',
+  counter: true,
 }

@@ -234,6 +234,10 @@ export function ControlRail({ c, set, onCopy, onDownload, onExportAll, onExportP
           <>
             <Field label="Masthead" value={c.masthead} onChange={(v) => set({ masthead: v })} />
             <Field label="Footer line" value={c.tagline} onChange={(v) => set({ tagline: v })} />
+            <label className="check">
+              <input type="checkbox" checked={c.counter} onChange={(e) => set({ counter: e.target.checked })} />
+              <span>Slide counter, 01 / 03</span>
+            </label>
           </>
         )}
         <Field label="Name" value={c.who} onChange={(v) => set({ who: v })} />
