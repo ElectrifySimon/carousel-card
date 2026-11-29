@@ -43,14 +43,14 @@ export function StatCard({ c, w, h, t }: { c: Content; w: number; h: number; t: 
       <p className="take" style={{ fontSize: takeSize, ...rise(t, 0.34, 0.62) }}>{c.takeaway}</p>
 
       {delta !== 0 && (
-        <div className="delta" style={rise(t, 0.46, 0.66, 10)}>
+        <div className="delta" style={rise(t, 0.80, 0.88, 8)}>
           <span className="delta__arrow">{delta > 0 ? '▲' : '▼'}</span>
           {deltaText.replace('-', '')}% since {pts[0]?.label}
         </div>
       )}
 
-      <div className="spark" style={rise(t, 0.5, 0.8, 14)}>
-        <Spark csv={c.csv} w={w - 144} h={h < w * 1.1 ? 116 : 140} accent={c.accent} />
+      <div className="spark" style={rise(t, 0.40, 0.52, 10)}>
+        <Spark csv={c.csv} w={w - 144} h={h < w * 1.1 ? 116 : 140} accent={c.accent} t={t} />
       </div>
 
       <div className="card__foot" style={rise(t, 0.62, 0.84)}>
