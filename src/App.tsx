@@ -150,20 +150,22 @@ export default function App() {
     if (!card.current) return
     setBusy(true)
     try {
-      const frames = animFmt === 'mp4' ? 48 : 36
+      const frames = 64
+      const delayMs = 50
+      const holdFrames = 32
       const progress = (done: number, total: number) => setToast(`Rendering ${animFmt.toUpperCase()} ${done}/${total}`)
       let blob: Blob
       let name: string
       if (animFmt === 'gif') {
-        const out = await recordGif(card.current, setT, frames, 42, c.bg, progress, 1600)
+        const out = await recordGif(card.current, setT, frames, delayMs, c.bg, progress, holdFrames * delayMs)
         blob = out.blob
         name = `${base}.gif`
       } else if (animFmt === 'webp') {
-        const out = await recordWebp(card.current, setT, frames, 42, c.bg, progress)
+        const out = await recordWebp(card.current, setT, frames, delayMs, c.bg, progress, holdFrames)
         blob = out.blob
         name = `${base}.webp`
       } else {
-        const out = await recordVideo(card.current, setT, frames, 24, c.bg, progress)
+        const out = await recordVideo(card.current, setT, frames, 24, c.bg, progress, holdFrames)
         blob = out.blob
         name = `${base}.${out.ext}`
         if (out.ext === 'webm') setToast('This browser records WebM, not MP4')
